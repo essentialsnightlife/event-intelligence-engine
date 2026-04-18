@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      API_PORT: ${API_PORT:-8000}
+      LOCAL_STORAGE_PATH: /workspace/data/sample_posters/uploads
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-posters}
+      USE_MOCK_OCR: ${USE_MOCK_OCR:-true}
+      USE_MOCK_SPOTIFY: ${USE_MOCK_SPOTIFY:-true}
+      USE_MOCK_ARTIST_RESOLUTION: ${USE_MOCK_ARTIST_RESOLUTION:-true}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./:/workspace
+    working_dir: /workspace/apps/api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  web:
+    build:
+      context: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    volumes:
+      - ./:/workspace
+    working_dir: /workspace/apps/web
+    command: npm run dev -- --hostname 0.0.0.0 --port 3000
+    depends_on:
+      - api
